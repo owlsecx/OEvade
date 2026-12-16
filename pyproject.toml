@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oevade"
+version = "1.0"
+description = "EDR evasion technique detection tester (purple team / detection engineering) — simulates NON-DESTRUCTIVE indicators of common evasion techniques (AMSI bypass, ETW tampering, obfuscation, C2 beaconing, sleep masking, indirect syscalls, process injection, credential access, token manipulation), each mapped to MITRE ATT&CK, to validate that EDR/XDR behavioural rules fire; scores detection coverage and writes a MITRE gap report. C2 host forced to localhost/private unless explicitly overridden"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["edr", "xdr", "purple-team", "mitre", "attack", "detection-engineering", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OEvade = "oevade.entry_point:main"
+
+[tool.setuptools]
+packages = ["oevade"]

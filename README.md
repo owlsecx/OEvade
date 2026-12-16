@@ -1,91 +1,108 @@
-# 🦉 OEvade
+<h1 align="center">🦉 OEvade</h1>
+
+<p align="center"><b>EDR Evasion Technique Detection Tester</b><br/>
+purple team · detection engineering · non-destructive MITRE ATT&amp;CK indicators · coverage scoring</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OAttack%20/%20Offensive-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OAttack-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OEvade** — EDR Evasion Technique Detection Tester
+<p align="center">
+  <a href="https://github.com/owlsecx/OEvade/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED PURPLE-TEAM USE ONLY.** Run only in environments you own or
+> have written permission to test. OEvade is **non-destructive**: it emits the
+> *observable indicators* of evasion techniques to exercise your detections — it
+> does not perform the techniques. The C2 host is forced to localhost / private
+> unless you explicitly override it.
 
 ## 📌 Overview
 
-OEvade simulates EDR evasion technique indicators so blue teams can validate behavioural detections. It is non-destructive and distinct from OCymulate (C2 BAS) and related OwlSec purple-team tools. Default targeting stays local/safe, with explicit opt-ins for live simulation and external hosts.
+> 🔓 Fully open source (GNU GPL-3.0) · pure Python standard library · no runtime dependencies.
 
----
+OEvade is a **detection-engineering** tool: it simulates non-destructive
+indicators of nine common evasion techniques — each mapped to **MITRE ATT&CK** —
+so a blue team can confirm that its EDR/XDR behavioural rules actually fire. It
+logs each run, scores detection coverage, and writes a MITRE **detection-gap
+report**. It is deliberately *not* an attack tool: it produces the telemetry and
+artefacts a technique would leave behind, not the technique itself.
+
+Distinct from OCymulate (C2 beacon BAS) and OChain (host propagation discovery).
+
+## 💭 Why I built this
+
+"Our EDR will catch that" is a hypothesis, not a fact. Validating it usually
+means running something genuinely dangerous in a lab, or trusting a vendor's
+word. I wanted a safe, dependency-free way to fire the *indicators* of the
+classic evasion techniques — AMSI, ETW, obfuscation, beaconing, sleep masking,
+syscalls, injection, cred access, token games — mapped to ATT&CK, so a blue team
+can see exactly which ones their rules detect and which slip through, and get a
+gap report to act on. Hard safety rails keep it from ever becoming the real thing.
+
+## ✨ Techniques (non-destructive indicators)
+
+| # | Technique | ATT&CK |
+|---|-----------|--------|
+| 1 | AMSI bypass | T1562.001 |
+| 2 | ETW tampering | T1562.006 |
+| 3 | Obfuscation | T1027 |
+| 4 | C2 beaconing | T1071 / T1573 |
+| 5 | Sleep masking | T1497.003 |
+| 6 | Indirect syscalls | T1055.004 |
+| 7 | Process injection | T1055 |
+| 8 | Credential access | T1003 |
+| 9 | Token manipulation | T1134 |
 
 ## ✨ Features
 
-- Catalogue of evasion technique indicators runnable by key
-- List mode to inventory available techniques
-- Dry-run versus live-sim controls for detection drills
-- Beacon host/port/count and sleep-masking duration parameters
-- Text/JSON reports and optional detection gap reporting
-- Unsafe-external gate for authorised off-box simulation
+- **Non-destructive** indicator simulation — nothing is actually executed
+- **MITRE ATT&CK** mapping per technique, coverage scoring, **gap report**
+- **Safety rails** — C2 host forced to localhost/private; `--unsafe-external` required for lab peers
+- Run log, JSON output, `--dry-run`, `--live-sim`, `--quiet`, `--no-color`
+- Interactive menu TUI and a full non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OEvade.git
+cd OEvade
+pip install .          # installs the `OEvade` command
+# or: python3 -m oevade
+```
 
 ## 🚀 Usage
 
 ```bash
-./OEvade --list
-./OEvade --run 1 --dry-run
-./OEvade --run A --host 127.0.0.1 --port 4444 --count 3 --json
-./OEvade --help
+OEvade                                   # interactive menu
+OEvade --list                            # list techniques
+OEvade --run amsi --dry-run              # simulate one technique (indicators only)
+OEvade --run c2 --host 127.0.0.1 --count 10
+OEvade --gap-report --json               # MITRE detection-gap report as JSON
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`oevade/`): `constants`, `colour_design_system`, `data_models`,
+`run_log`, `helpers`, `banner`, the nine technique modules (`tech_amsi`,
+`tech_etw`, `tech_obfuscation`, `tech_c2_beacon`, `tech_sleep_masking`,
+`tech_syscalls`, `tech_process_injection`, `tech_credential_access`,
+`tech_token_manipulation`), `detection_gap`, `summary`, `offer_save`,
+`technique_registry`, `parameter_prompts`, `action_wrapper`, `help_screen`,
+`main_menu`, `cli`, `signal_handler` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OEvade --help   # watch every network call
-firejail --net=none ./OEvade --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).

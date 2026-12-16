@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OEvade
+GenericName=EDR Evasion Technique Detection Tester
+Comment=Purple-team EDR/XDR detection tester — simulates non-destructive MITRE ATT&CK evasion indicators and scores detection coverage
+Exec=x-terminal-emulator -e bash -c "OEvade; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OAttack;
+Keywords=OEvade;owlsec;edr;xdr;purple-team;mitre;attack;detection;
+StartupNotify=true
